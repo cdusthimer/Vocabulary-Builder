@@ -1,0 +1,12 @@
+{
+  "name": "core-vocab-builder",
+  "version": "1.0.0",
+  "description": "C.O.R.E. Vocabulary Builder - Educational app for vocabulary mastery through creative expression",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": ["education", "vocabulary", "creativity", "AI"],
+  "author": "",
+  "license": "MIT"
+}

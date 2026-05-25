@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.O.R.E. Vocabulary Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Crimson+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d5a7b;
+            --primary-dark: #1a3a52;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --warning: #fbbf24;
+            --error: #ef4444;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --text-dark: #1e293b;
+            --text-medium: #475569;
+            --text-light: #94a3b8;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Container Styles */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-family: 'Space Mono', monospace;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+        }
+
+        /* Vocabulary Grid */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .vocab-option {
+            padding: 1.25rem;
+            background: var(--bg-light);
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .vocab-option:hover {
+            border-color: var(--primary);
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(45, 90, 123, 0.15);
+        }
+
+        .vocab-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Word Input Grid */
+        .word-input-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .word-input {
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .word-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* SVO Display */
+        .svo-display {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .svo-word {
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .svo-word.loading {
+            background: var(--bg-light);
+            color: var(--text-light);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Verb Options */
+        .verb-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .verb-option {
+            padding: 1.25rem;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .verb-option:hover {
+            border-color: var(--primary);
+            background: var(--bg-light);
+            transform: translateY(-2px);
+        }
+
+        .verb-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 10px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        /* Feedback */
+        .feedback {
+            margin: 1.5rem 0;
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: none;
+            border-left: 5px solid;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.green {
+            background: #d1fae5;
+            border-color: var(--success);
+            color: #065f46;
+        }
+
+        .feedback.yellow {
+            background: #fef3c7;
+            border-color: var(--warning);
+            color: #78350f;
+        }
+
+        .feedback.red {
+            background: #fee2e2;
+            border-color: var(--error);
+            color: #991b1b;
+        }
+
+        .feedback strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Buttons */
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 123, 0.3);
+        }
+
+        button:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button.secondary {
+            background: var(--accent);
+        }
+
+        button.secondary:hover {
+            background: #d97706;
+        }
+
+        /* Input Fields */
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            margin: 0.75rem 0;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #dbeafe;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            color: #1e40af;
+            border-left: 5px solid #3b82f6;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Score Display */
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 10px;
+            border: 2px solid var(--border);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            margin-bottom: 0.5rem;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* SVO History */
+        .svo-history-item {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .svo-history-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .svo-history-item.selected {
+            border-color: var(--primary);
+            background: var(--bg-light);
+        }
+
+        .svo-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Button Groups */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        /* Comparison Display */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .comparison-side {
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 3px solid var(--border);
+        }
+
+        .comparison-side h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-side.improved {
+            border-color: var(--success);
+            background: #ecfdf5;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .word-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- LANDING SECTION -->
+    <div id="landing-section">
+        <div class="container">
+            <div class="hero">
+                <h1>🎓 C.O.R.E. Vocabulary Builder</h1>
+                <p>Master vocabulary through creative expression</p>
+            </div>
+
+            <div class="card">
+                <h2>Choose Your Vocabulary Set</h2>
+                <div class="vocab-grid" id="preset-vocab">
+                    <div class="vocab-option" data-vocab='["tourist","guide","passport","hotel","flight","museum","ticket","luggage","journey","destination","traveler","adventure","culture","explore","experience"]'>
+                        ✈️ Travel
+                    </div>
+                    <div class="vocab-option" data-vocab='["student","teacher","book","classroom","lesson","homework","exam","learn","study","knowledge","library","subject","education","grade","diploma"]'>
+                        📚 Education
+                    </div>
+                    <div class="vocab-option" data-vocab='["doctor","patient","hospital","medicine","treatment","nurse","diagnosis","therapy","health","clinic","symptoms","recovery","wellness","care","healing"]'>
+                        🏥 Healthcare
+                    </div>
+                    <div class="vocab-option" data-vocab='["computer","software","internet","website","program","developer","code","technology","digital","network","system","application","data","server","interface"]'>
+                        💻 Technology
+                    </div>
+                    <div class="vocab-option" data-vocab='["cook","kitchen","recipe","ingredient","meal","chef","restaurant","flavor","dish","cuisine","spice","preparation","taste","menu","nutrition"]'>
+                        🍳 Cooking
+                    </div>
+                </div>
+
+                <div class="custom-vocab">
+                    <h3>Or Create Your Own (15 words)</h3>
+                    <p style="color: var(--text-medium); margin-bottom: 1rem;">Enter words in the same category or theme</p>
+                    <div class="word-input-group">
+                        <input type="text" class="word-input" id="w1" placeholder="Word 1">
+                        <input type="text" class="word-input" id="w2" placeholder="Word 2">
+                        <input type="text" class="word-input" id="w3" placeholder="Word 3">
+                        <input type="text" class="word-input" id="w4" placeholder="Word 4">
+                        <input type="text" class="word-input" id="w5" placeholder="Word 5">
+                        <input type="text" class="word-input" id="w6" placeholder="Word 6">
+                        <input type="text" class="word-input" id="w7" placeholder="Word 7">
+                        <input type="text" class="word-input" id="w8" placeholder="Word 8">
+                        <input type="text" class="word-input" id="w9" placeholder="Word 9">
+                        <input type="text" class="word-input" id="w10" placeholder="Word 10">
+                        <input type="text" class="word-input" id="w11" placeholder="Word 11">
+                        <input type="text" class="word-input" id="w12" placeholder="Word 12">
+                        <input type="text" class="word-input" id="w13" placeholder="Word 13">
+                        <input type="text" class="word-input" id="w14" placeholder="Word 14">
+                        <input type="text" class="word-input" id="w15" placeholder="Word 15">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="start-btn" disabled>Begin Your Journey</button>
+                </div>
+
+                <div class="info-box">
+                    <strong>What you'll learn:</strong>
+                    • Cognitive Flexibility - Think from multiple perspectives<br>
+                    • Originality - Express ideas uniquely<br>
+                    • Resonance - Create emotional impact<br>
+                    • Elaboration - Develop depth in your thinking
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 1 SECTION -->
+    <div id="stage1-section" class="hidden">
+        <header>
+            <h1>Stage 1: Vocabulary Familiarization</h1>
+            <p id="stage1-level-indicator">Level 1 of 2</p>
+        </header>
+
+        <div class="container">
+            <!-- Level 1 -->
+            <div id="level1-container">
+                <div class="card">
+                    <h2>Level 1: Single Correct Verb</h2>
+                    <p>Select the verb that makes the most sense for this SVO statement.</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="level1-progress"></div>
+                    </div>
+                    <p id="level1-question-num">Question 1 of 10</p>
+                </div>
+
+                <div class="card">
+                    <div class="svo-display">
+                        <div class="svo-word loading" id="level1-subject">...</div>
+                        <div class="svo-word" id="level1-verb">?</div>
+                        <div class="svo-word loading" id="level1-object">...</div>
+                    </div>
+
+                    <div class="verb-options" id="level1-options"></div>
+                    <div class="feedback" id="level1-feedback"></div>
+
+                    <div class="button-group">
+                        <button id="level1-submit" disabled>Submit Answer</button>
+                        <button id="level1-next" class="hidden">Next Question</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level 2 -->
+            <div id="level2-container" class="hidden">
+                <div class="card">
+                    <h2>Level 2: Multiple Correct Verbs</h2>
+                    <p>Select ALL verbs that make sense. Multiple answers can be correct!</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="level2-progress"></div>
+                    </div>
+                    <p id="level2-question-num">Question 1 of 10</p>
+                </div>
+
+                <div class="card">
+                    <div class="svo-display">
+                        <div class="svo-word loading" id="level2-subject">...</div>
+                        <div class="svo-word" id="level2-verb">?</div>
+                        <div class="svo-word loading" id="level2-object">...</div>
+                    </div>
+
+                    <div class="verb-options" id="level2-options"></div>
+                    <div class="feedback" id="level2-feedback"></div>
+
+                    <div class="button-group">
+                        <button id="level2-submit" disabled>Submit Answers</button>
+                        <button id="level2-next" class="hidden">Next Question</button>
+                        <button id="stage2-continue" class="hidden">Continue to Stage 2</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 2 SECTION -->
+    <div id="stage2-section" class="hidden">
+        <header>
+            <h1>Stage 2: Building Proficiency</h1>
+            <p id="stage2-level-indicator">Level 3</p>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2 id="stage2-level-title">Level 3: Type Your Own Verb</h2>
+                <p id="stage2-level-desc">Create your own SVO by typing a verb. The AI will evaluate your creativity!</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="stage2-progress"></div>
+                </div>
+                <p id="stage2-question-num">Question 1 of 10</p>
+            </div>
+
+            <div class="card">
+                <div class="svo-display">
+                    <div class="svo-word loading" id="stage2-subject">...</div>
+                    <input type="text" id="stage2-verb-input" placeholder="Type a verb..." style="max-width: 200px; text-align: center; font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700;">
+                    <div class="svo-word loading" id="stage2-object">...</div>
+                </div>
+
+                <div class="feedback" id="stage2-feedback"></div>
+
+                <div class="button-group">
+                    <button id="stage2-submit" disabled>Submit</button>
+                    <button id="stage2-next" class="hidden">Next Question</button>
+                    <button id="transition-continue" class="hidden">Continue to Transition</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSITION SECTION -->
+    <div id="transition-section" class="hidden">
+        <header>
+            <h1>C.O.R.E. Framework</h1>
+            <p>Understanding Creative Evaluation</p>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>What is C.O.R.E.?</h2>
+                <p>You've mastered vocabulary! Now learn the framework that evaluates creativity in Stage 3.</p>
+                
+                <h3>🧠 C - Cognitive Flexibility</h3>
+                <p>The ability to see multiple meanings and shift perspectives. Can your SVO be interpreted in different ways?</p>
+                <p style="font-style: italic; color: var(--text-medium);">Example: "Dreams chase people" (reverses expected relationship)</p>
+
+                <h3>✨ O - Originality</h3>
+                <p>How unique and unexpected is your word combination? Does it surprise the reader?</p>
+                <p style="font-style: italic; color: var(--text-medium);">Example: "Time devours memories" (time as predator)</p>
+
+                <h3>❤️ R - Resonance</h3>
+                <p>The emotional and intellectual impact. Does it make you feel something?</p>
+                <p style="font-style: italic; color: var(--text-medium);">Example: "Silence screams truth" (creates tension)</p>
+
+                <h3>🌟 E - Elaboration</h3>
+                <p>How much meaning is packed into three words? Are there layers of depth?</p>
+                <p style="font-style: italic; color: var(--text-medium);">Example: "Shadows remember laughter" (implies nostalgia, loss, memory)</p>
+            </div>
+
+            <div class="card">
+                <h2>Quick Check: Understanding C.O.R.E.</h2>
+                <p style="margin-bottom: 1rem;">Which dimension is STRONGEST in "Music heals wounds"?</p>
+                
+                <div class="verb-options" id="quiz-options">
+                    <div class="verb-option" data-answer="false">Cognitive Flexibility</div>
+                    <div class="verb-option" data-answer="false">Originality</div>
+                    <div class="verb-option" data-answer="true">Resonance</div>
+                    <div class="verb-option" data-answer="false">Elaboration</div>
+                </div>
+
+                <div class="feedback" id="quiz-feedback"></div>
+
+                <div class="button-group">
+                    <button id="stage3-continue" class="hidden">Continue to Stage 3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 3 SECTION -->
+    <div id="stage3-section" class="hidden">
+        <header>
+            <h1>Stage 3: Free Creativity</h1>
+            <p>Create original SVOs with full C.O.R.E. evaluation</p>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Create Your SVO</h2>
+                <p>Minimum 5 SVOs required to continue. Each will be evaluated on all 4 C.O.R.E. dimensions.</p>
+                
+                <div style="display: grid; gap: 1rem; margin: 1.5rem 0;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Subject:</label>
+                        <select id="stage3-subject" style="width: 100%; padding: 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem;">
+                            <option value="">Select subject...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Verb (any verb you want):</label>
+                        <input type="text" id="stage3-verb" placeholder="Type any verb...">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Object:</label>
+                        <select id="stage3-object" style="width: 100%; padding: 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem;">
+                            <option value="">Select object...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="stage3-create">Create & Evaluate</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Your SVOs (minimum 5 required)</h2>
+                <div id="stage3-history"></div>
+                <div class="button-group">
+                    <button id="stage4-continue" class="hidden">Continue to Stage 4</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAGE 4 SECTION -->
+    <div id="stage4-section" class="hidden">
+        <header>
+            <h1>Stage 4: Revision & Mastery</h1>
+            <p>Improve your creative expressions</p>
+        </header>
+
+        <div class="container">
+            <div class="card">
+                <h2>Select an SVO to Revise</h2>
+                <p>Choose one of your Stage 3 SVOs to improve. Minimum 3 revisions required.</p>
+                <div id="stage4-selection"></div>
+                <div class="button-group">
+                    <button id="stage4-revise-btn" disabled>Revise Selected</button>
+                </div>
+            </div>
+
+            <div id="stage4-revision-panel" class="hidden">
+                <div class="card">
+                    <h2>Create Improved Version</h2>
+                    <div id="stage4-original-display"></div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h3>Your Improved Version:</h3>
+                        <div style="display: grid; gap: 1rem; margin: 1.5rem 0;">
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Subject:</label>
+                                <select id="stage4-subject" style="width: 100%; padding: 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem;"></select>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Verb:</label>
+                                <input type="text" id="stage4-verb" placeholder="Type a better verb...">
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Object:</label>
+                                <select id="stage4-object" style="width: 100%; padding: 1rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem;"></select>
+                            </div>
+                        </div>
+                        <div class="button-group">
+                            <button id="stage4-evaluate">Evaluate Revision</button>
+                            <button id="stage4-back">Back to Selection</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stage4-comparison" class="hidden"></div>
+            </div>
+
+            <div class="card">
+                <h2>Your Progress</h2>
+                <p id="stage4-progress-text">Revisions completed: 0/3</p>
+                <div class="button-group">
+                    <button id="stage4-dashboard" class="hidden">View Final Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for detailed scores -->
+    <div id="score-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-svo-text"></div>
+            <div id="modal-score-details"></div>
+            <div class="button-group">
+                <button onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
